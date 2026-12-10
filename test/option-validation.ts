@@ -1,4 +1,5 @@
 import Piscina from '..';
+import { resolve } from 'path';
 import { test } from 'tap';
 
 test('filename cannot be non-null/non-string', async ({ throws }) => {
@@ -7,10 +8,32 @@ test('filename cannot be non-null/non-string', async ({ throws }) => {
   }) as any), /options.filename must be a string or null/);
 });
 
+test('filename is not tampered', async ({ rejects }) => {
+  const polluted = { 'filename': 'polluted' };
+  const opts1 = {};
+  const opts2 = { '__proto__': polluted };
+
+  Object.setPrototypeOf(opts1, polluted);
+  await rejects(() => new Piscina(opts2 as any).run({}), /filename must be provided to run\(\) or in options object/);
+  await rejects(() => new Piscina(opts1 as any).run({}), /filename must be provided to run\(\) or in options object/);
+});
+
 test('name cannot be non-null/non-string', async ({ throws }) => {
   throws(() => new Piscina(({
     name: 12
   }) as any), /options.name must be a string or null/);
+});
+
+test('name is not tampered', async ({ equal }) => {
+  const polluted = { 'name': 'b' };
+  const opts1 = { filename: resolve(__dirname, 'fixtures/multiple.js') };
+  const opts2 = { '__proto__': polluted, filename: resolve(__dirname, 'fixtures/multiple.js') };
+
+  const res1 = await new Piscina(opts1 as any).run({});
+  const res2 = await new Piscina(opts2 as any).run({});
+
+  equal(res1, 'a');
+  equal(res2, 'a');
 });
 
 test('minThreads must be non-negative integer', async ({ throws }) => {
