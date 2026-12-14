@@ -1,0 +1,22 @@
+# Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 4.8.1-osera-00001
+baseline: v4.8.0+patch.baseline
+fixes:
+  - cve: CVE-2026-55388
+    upstream_fix_url: https://github.com/piscinajs/piscina/commit/8703d3e353936c05dd3386508955e0e30c2ffc57
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-55388
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-piscina/compare/eda738afcbb6~1...63f4b93f1cf3
+    basis: adapted
+    artifacts:
+      - piscina
+    note: "New in this release; upstream's 4.x fix in 4.9.3 (8703d3e), adapted to 4.8.0: its production change is applied unchanged, and its test, which 8703d3e lacks, comes from the 5.x fix 107b09a rewritten to the tag's tap style. The Piscina constructor now validates and uses a copy of the caller's options without a prototype, so an option the caller did not set, such as the worker filename, can no longer be supplied through a polluted Object.prototype. It closes the advisory: piscina: Prototype Pollution Gadget leading to RCE via inherited options.filename."
+tests:
+  commit: 8edddc3cb318005de2c4b9346bc617b64c0401ac
+  command: npm run build and npm pack --ignore-scripts, then node_modules/.bin/tap -R tap --no-coverage in the tested tree with the packed files laid over it, each file's TAP result recorded into the JUnit report
+  runtime: Node.js v22.16.0, macOS 27.2 arm64
+  report: piscina-4.8.1-osera-00001-tests.zip
+  report_sha256: 71b0a1e6c4b4c67caacad6a3a417fb24d2597f198d3cab293bcece30163343bd
+  result: pass
+  note: "upstream's tap 16 suite (the tag's .taprc: every test/*.ts through ts-node) on the packed package's files at the tested commit: 23 tests, 23 passed, 0 failed, 0 skipped. The CVE tests (test/option-validation.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with npm run build (tsc, gen-esm-wrapper), then npm pack --ignore-scripts; docs/ cut to npmjs's file list in a directory named piscina, 117 of npmjs's 122 files for 4.8.0 are identical; the rest are dist/index.js, dist/index.js.map, package.json, src/index.ts, test/option-validation.ts. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
