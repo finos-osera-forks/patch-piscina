@@ -152,3 +152,39 @@ test('trackUnmanagedFds must be a boolean', async ({ throws }) => {
     trackUnmanagedFds: 'string'
   }) as any), /options.trackUnmanagedFds must be a boolean/);
 });
+
+test('execArgv is not tampered', async ({ equal }) => {
+  (Object.prototype as any).execArgv = ['--not-a-real-flag'];
+
+  const pool = new Piscina({
+    filename: resolve(__dirname, 'fixtures/eval.js'),
+    minThreads: 1,
+    maxThreads: 1
+  });
+
+  try {
+    equal(pool.options.execArgv, undefined);
+    equal(await pool.run('42'), 42);
+  } finally {
+    delete (Object.prototype as any).execArgv;
+    await pool.close();
+  }
+});
+
+test('env is not tampered', async ({ equal }) => {
+  (Object.prototype as any).env = { NODE_OPTIONS: '--title=polluted' };
+
+  const pool = new Piscina({
+    filename: resolve(__dirname, 'fixtures/eval.js'),
+    minThreads: 1,
+    maxThreads: 1
+  });
+
+  try {
+    equal(pool.options.env, undefined);
+    equal(await pool.run('42'), 42);
+  } finally {
+    delete (Object.prototype as any).env;
+    await pool.close();
+  }
+});
